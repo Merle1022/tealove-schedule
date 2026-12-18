@@ -5,16 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,follow">
     <title>鮮茶樂 - 飲料店專屬一週排班系統</title>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-87WES9QGWZ"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    if (['merle1022.github.io', 'tealove.merle188.com'].includes(location.hostname)) {
+    (function () {
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){window.dataLayer.push(arguments);}
+      window.gtag = window.gtag || gtag;
+      if (window.location.origin !== 'https://tealove.merle188.com') return;
+      try {
+        if (new URLSearchParams(window.location.search).has('notrack')) window.localStorage.setItem('quizNoTrack', '1');
+        if (window.localStorage.getItem('quizNoTrack')) return;
+      } catch (e) {}
+      var safePath = window.location.pathname;
+      var safeLocation = window.location.origin + safePath;
+      var safeReferrer = '';
+      try { if (document.referrer) { var r = new URL(document.referrer); safeReferrer = r.origin + r.pathname; } } catch (e) {}
+      gtag('js', new Date());
       gtag('config', 'G-87WES9QGWZ', {
-        linker: { domains: ['merle188.com', 'tealove.merle188.com', 'ipas-ai-quiz.netlify.app', 'ielts.merle188.com', 'fanfan.merle188.com', 'merle1022.github.io', 'ai-team-quest.merle-lab.workers.dev'] }
+        send_page_view: false,
+        page_location: safeLocation,
+        page_path: safePath,
+        page_referrer: safeReferrer,
+        allow_google_signals: false,
+        linker: { domains: ['merle188.com', 'tealove.merle188.com', 'ipas-ai-quiz.merle188.com', 'ielts.merle188.com', 'fanfan.merle188.com', 'merle1022.github.io', 'ai-team-quest.merle-lab.workers.dev'] }
       });
-    }
+      gtag('event', 'page_view', {
+        page_location: safeLocation,
+        page_path: safePath,
+        page_title: document.title,
+        page_referrer: safeReferrer
+      });
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-87WES9QGWZ';
+      document.head.appendChild(s);
+    })();
   </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -709,13 +733,23 @@
     <p>本網站使用 Google Analytics 4 分析頁面瀏覽與元件互動；不傳送表單內容、班表、薪資或登入資料。詳見 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google 隱私權政策</a>。</p>
   </footer>
   <script>
-    document.addEventListener('click', event => {
-      const element = event.target.closest('button,a,[role="button"]');
-      if (!element || typeof gtag !== 'function' || !['merle1022.github.io', 'tealove.merle188.com'].includes(location.hostname)) return;
-      gtag('event', 'ui_interaction', {
-        element_type: element.tagName.toLowerCase(),
-        element_id: element.dataset.analyticsId || element.id || 'no_id',
-        element_class: typeof element.className === 'string' ? element.className.trim().split(/\s+/)[0] || 'no_class' : 'no_class'
+    document.addEventListener('click', function (event) {
+      if (!event.isTrusted || window.location.origin !== 'https://tealove.merle188.com' || typeof window.gtag !== 'function') return;
+      try { if (window.localStorage.getItem('quizNoTrack')) return; } catch (e) {}
+      var target = event.target;
+      if (!(target instanceof Element)) return;
+      var element = target.closest('button,a[href],[role="button"]');
+      if (!element) return;
+      var safeIdRe = /^[a-zA-Z0-9_-]{1,40}$/;
+      var rawId = (element.dataset.analyticsId || element.id || '').trim();
+      var firstCls = typeof element.className === 'string' ? (element.className.trim().split(/\s+/)[0] || '') : '';
+      var safePath = window.location.pathname;
+      window.gtag('event', 'ui_interaction', {
+        element_type: element.tagName === 'A' ? 'a' : 'button',
+        element_id: safeIdRe.test(rawId) ? rawId : 'no_id',
+        element_class: safeIdRe.test(firstCls) ? firstCls : 'no_class',
+        page_location: window.location.origin + safePath,
+        page_path: safePath
       });
     });
   </script>
